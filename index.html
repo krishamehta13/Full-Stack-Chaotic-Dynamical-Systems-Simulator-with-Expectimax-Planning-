@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chaos Theory Game</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: 'Orbitron', monospace;
+      background: radial-gradient(ellipse at center, #0a0a1a 0%, #000000 100%);
+    }
+    
+    #info {
+      position: absolute;
+      top: 30px;
+      left: 30px;
+      color: #00ffff;
+      font-size: 20px;
+      font-weight: 700;
+      text-shadow: 0 0 20px #00ffff, 0 0 40px #00ffff;
+      z-index: 100;
+      background: rgba(0, 20, 40, 0.7);
+      backdrop-filter: blur(10px);
+      padding: 20px 30px;
+      border-radius: 15px;
+      border: 2px solid rgba(0, 255, 255, 0.3);
+      box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+    }
+    
+    #info > div {
+      margin: 8px 0;
+      letter-spacing: 2px;
+    }
+    
+    #info .label {
+      color: #0aa;
+      font-size: 14px;
+    }
+    
+    #info .value {
+      color: #0ff;
+      font-size: 24px;
+      font-weight: 900;
+      text-shadow: 0 0 20px #0ff;
+    }
+    
+    #controls {
+      position: absolute;
+      top: 200px;
+      left: 30px;
+      color: #fff;
+      font-size: 13px;
+      z-index: 100;
+      background: rgba(20, 20, 40, 0.7);
+      backdrop-filter: blur(10px);
+      padding: 15px 25px;
+      border-radius: 15px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    #controls div {
+      margin: 6px 0;
+      color: #aaf;
+    }
+    
+    #gameOver {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #ff0066;
+      font-size: 64px;
+      font-weight: 900;
+      text-shadow: 0 0 30px #ff0066, 0 0 60px #ff0066, 0 0 100px #ff0066;
+      display: none;
+      text-align: center;
+      z-index: 100;
+      background: rgba(20, 0, 10, 0.9);
+      backdrop-filter: blur(20px);
+      padding: 60px 80px;
+      border-radius: 30px;
+      border: 3px solid rgba(255, 0, 102, 0.5);
+    }
+    
+    #startBtn {
+      margin-top: 30px;
+      padding: 20px 50px;
+      font-size: 24px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #00ffff, #0088ff);
+      border: none;
+      cursor: pointer;
+      font-family: 'Orbitron', monospace;
+      box-shadow: 0 0 40px rgba(0, 255, 255, 0.6);
+      border-radius: 10px;
+      color: #000;
+      letter-spacing: 3px;
+      transition: all 0.3s;
+    }
+    
+    #startBtn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 60px rgba(0, 255, 255, 0.9);
+    }
+    
+    .vignette {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 0%, rgba(0, 0, 0, 0.7) 100%);
+      z-index: 50;
+    }
+
+    #ai-panel {
+      position: absolute;
+      top: 30px;
+      right: 30px;
+      color: #ff00ff;
+      font-size: 14px;
+      font-weight: 700;
+      text-shadow: 0 0 15px rgba(255, 0, 255, 0.6);
+      z-index: 100;
+      background: rgba(30, 0, 40, 0.7);
+      backdrop-filter: blur(10px);
+      padding: 20px 25px;
+      border-radius: 15px;
+      border: 2px solid rgba(255, 0, 255, 0.3);
+      box-shadow: 0 0 30px rgba(255, 0, 255, 0.2);
+      width: 280px;
+    }
+
+    #ai-panel div {
+      margin: 8px 0;
+      letter-spacing: 1px;
+    }
+
+    #ai-panel .label {
+      color: #faa;
+      font-size: 12px;
+    }
+
+    #ai-panel .value {
+      color: #f0f;
+      font-size: 18px;
+      font-weight: 900;
+      text-shadow: 0 0 10px #f0f;
+    }
+
+    .switch-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 15px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 0, 255, 0.2);
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 26px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #222;
+      transition: .3s;
+      border-radius: 34px;
+      border: 1px solid rgba(255, 0, 255, 0.4);
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: #fff;
+      transition: .3s;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #f0f;
+    }
+
+    input:checked + .slider {
+      background-color: #ff00ff;
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(24px);
+    }
+
+    /* Leaderboard & Replays styling */
+    #leaderboard-panel {
+      position: absolute;
+      top: 350px;
+      left: 30px;
+      color: #fff;
+      font-size: 11px;
+      z-index: 100;
+      background: rgba(10, 20, 30, 0.7);
+      backdrop-filter: blur(10px);
+      padding: 15px 20px;
+      border-radius: 15px;
+      border: 2px solid rgba(0, 255, 136, 0.3);
+      box-shadow: 0 0 20px rgba(0, 255, 136, 0.15);
+      width: 320px;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+
+    #leaderboard-panel h3 {
+      font-size: 14px;
+      color: #00ff88;
+      text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+      margin-bottom: 10px;
+      text-align: center;
+      border-bottom: 1px solid rgba(0, 255, 136, 0.2);
+      padding-bottom: 6px;
+      letter-spacing: 1px;
+    }
+
+    .leaderboard-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+    }
+
+    .leaderboard-row .pilot-name {
+      font-weight: bold;
+      color: #0ff;
+    }
+
+    .leaderboard-row .pilot-score {
+      color: #ff3388;
+      font-weight: bold;
+    }
+
+    .leaderboard-row button {
+      background: #00ff88;
+      border: none;
+      color: #000;
+      font-family: 'Orbitron', monospace;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      box-shadow: 0 0 5px rgba(0, 255, 136, 0.4);
+      transition: all 0.2s;
+    }
+
+    .leaderboard-row button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 10px rgba(0, 255, 136, 0.8);
+    }
+
+    #replay-controls {
+      position: absolute;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #ff00ff;
+      font-size: 20px;
+      font-weight: 900;
+      text-shadow: 0 0 15px rgba(255, 0, 255, 0.8);
+      z-index: 101;
+      background: rgba(20, 0, 30, 0.85);
+      backdrop-filter: blur(15px);
+      padding: 15px 30px;
+      border-radius: 15px;
+      border: 3px solid #ff00ff;
+      box-shadow: 0 0 30px rgba(255, 0, 255, 0.4);
+      display: none;
+      text-align: center;
+    }
+
+    #replay-controls button {
+      margin-top: 10px;
+      background: #ff00ff;
+      border: none;
+      color: #000;
+      font-family: 'Orbitron', monospace;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 8px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(255, 0, 255, 0.6);
+      transition: all 0.3s;
+    }
+
+    #replay-controls button:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 20px rgba(255, 0, 255, 0.9);
+    }
+
+    #playerNameInput {
+      background: rgba(0, 0, 0, 0.7);
+      border: 1px solid #ff0066;
+      color: #fff;
+      font-family: 'Orbitron', monospace;
+      font-size: 16px;
+      padding: 8px 12px;
+      border-radius: 6px;
+      width: 80%;
+      text-align: center;
+      margin-top: 15px;
+      box-shadow: 0 0 10px rgba(255, 0, 102, 0.2);
+    }
+
+    #playerNameInput:focus {
+      outline: none;
+      border-color: #00ffff;
+      box-shadow: 0 0 15px rgba(0, 255, 255, 0.4);
+    }
+  </style>
+</head>
+<body>
+  <div class="vignette"></div>
+  
+  <div id="info">
+    <div><span class="label">SCORE</span> <span class="value" id="score">0</span></div>
+    <div><span class="label">HEALTH</span> <span class="value" id="health">100</span></div>
+    <div><span class="label">SPEED</span> <span class="value" id="speedDisplay">1.0x</span></div>
+  </div>
+  
+  <div id="controls">
+    <div style="font-weight: 700; margin-bottom: 10px; color: #fff;">🎮 CONTROLS</div>
+    <div>↑ UP - Speed Up</div>
+    <div>↓ DOWN - Slow Down</div>
+    <div>← LEFT - Brake</div>
+    <div>→ RIGHT - Boost</div>
+  </div>
+
+  <div id="leaderboard-panel">
+    <h3>🏆 REPLAY LEADERBOARD</h3>
+    <div id="leaderboard-list">
+      <div style="color: #aaa; text-align: center; padding: 10px;">Loading leaderboard...</div>
+    </div>
+  </div>
+
+  <div id="replay-controls">
+    <div id="replay-title">3D REPLAY MODE ACTIVE</div>
+    <div id="replay-meta" style="font-size: 12px; color: #aaa; margin: 5px 0;">Pilot: Guest | Score: 0</div>
+    <button id="stopReplayBtn">EXIT REPLAY</button>
+  </div>
+
+  <div id="ai-panel">
+    <div style="font-weight: 700; font-size: 16px; margin-bottom: 10px; color: #ff00ff; text-align: center; border-bottom: 1px solid rgba(255,0,255,0.2); padding-bottom: 8px;">🤖 EXPECTIMAX AUTOPILOT</div>
+    <div><span class="label">AI STATE:</span> <span class="value" id="aiStatus" style="color: #ff3388;">OFFLINE</span></div>
+    <div><span class="label">BEST ACTION:</span> <span class="value" id="aiAction">-</span></div>
+    <div><span class="label">SURVIVAL CHANCE:</span> <span class="value" id="aiSurvival">100%</span></div>
+    <div class="switch-container">
+      <span style="color: #fff; font-size: 13px;">ACTIVATE AI</span>
+      <label class="switch">
+        <input type="checkbox" id="aiToggle">
+        <span class="slider"></span>
+      </label>
+    </div>
+  </div>
+  
+  <div id="gameOver">
+    <div>GAME OVER</div>
+    <div style="font-size: 28px; margin-top: 20px; color: #ff3388;">FINAL SCORE: <span id="finalScore">0</span></div>
+    <input type="text" id="playerNameInput" placeholder="ENTER YOUR PILOT NAME" value="NeoPilot">
+    <br>
+    <button id="startBtn">SAVE & PLAY AGAIN</button>
+  </div>
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    // Scene setup
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x000511, 0.012);
+    
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 0, 50);
+    
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setClearColor(0x000511);
+    document.body.appendChild(renderer.domElement);
+    
+    // Lighting
+    const ambientLight = new THREE.AmbientLight(0x404080, 1);
+    scene.add(ambientLight);
+    
+    const mainLight = new THREE.PointLight(0x00ffff, 3, 100);
+    scene.add(mainLight);
+    
+    const accentLight1 = new THREE.PointLight(0xff00ff, 2, 80);
+    accentLight1.position.set(-30, 20, 10);
+    scene.add(accentLight1);
+    
+    const accentLight2 = new THREE.PointLight(0xffff00, 2, 80);
+    accentLight2.position.set(30, -20, -10);
+    scene.add(accentLight2);
+
+    // Game state
+    let gameActive = false;
+    let score = 0;
+    let health = 100;
+    let playerPos = 0;
+    let playerSpeed = 1.0; // Current speed multiplier
+    const baseSpeed = 50;
+    let enemies = [];
+    let frameCount = 0;
+    let collisionParticles = [];
+    
+    let logisticX = 0.3;
+    let logisticR = 3.92;
+    
+    // Autopilot logic state
+    let aiActive = false;
+    
+    // Telemetry & Replay session variables
+    let telemetryLog = [];
+    let isReplaying = false;
+    let replayData = null;
+    let replayFrameIdx = 0;
+    let sessionStartTime = Date.now();
+    let aiUsedEver = false;
+    
+    // Prediction Line (Future trajectory visualization)
+    const PREDICTION_STEPS = 40;
+    const predictionPoints = [];
+    for (let i = 0; i < PREDICTION_STEPS; i++) {
+      predictionPoints.push(new THREE.Vector3(0, 0, 0));
+    }
+    const predictionGeometry = new THREE.BufferGeometry().setFromPoints(predictionPoints);
+    const predictionMaterial = new THREE.LineBasicMaterial({
+      color: 0x00ff88,
+      transparent: true,
+      opacity: 0.8,
+      linewidth: 3
+    });
+    const predictionLine = new THREE.Line(predictionGeometry, predictionMaterial);
+    predictionLine.visible = false;
+    scene.add(predictionLine);
+    
+    // Keyboard state
+    const keys = {
+      up: false,
+      down: false,
+      left: false,
+      right: false
+    };
+    
+    // Generate Lorenz Attractor
+    function generateLorenzPoints(steps = 10000, dt = 0.005) {
+      const σ = 10, ρ = 28, β = 8/3;
+      let x = 0.1, y = 0, z = 0;
+      const pts = [];
+      
+      for (let i = 0; i < steps; i++) {
+        const dx = σ * (y - x);
+        const dy = x * (ρ - z) - y;
+        const dz = x * y - β * z;
+        
+        x += dx * dt;
+        y += dy * dt;
+        z += dz * dt;
+        
+        pts.push(new THREE.Vector3(x * 0.4, y * 0.4, z * 0.4));
+      }
+      
+      return pts;
+    }
+    
+    const lorenzPoints = generateLorenzPoints();
+    
+    // Create glowing tube for Lorenz path
+    const lorenzCurve = new THREE.CatmullRomCurve3(lorenzPoints);
+    const tubeGeometry = new THREE.TubeGeometry(lorenzCurve, 512, 0.2, 8, false);
+    
+    const tubeMaterial = new THREE.MeshStandardMaterial({ 
+      color: 0x00aaff,
+      transparent: true,
+      opacity: 0.4,
+      metalness: 0.8,
+      roughness: 0.2,
+      emissive: 0x0088ff,
+      emissiveIntensity: 0.5
+    });
+    const lorenzTube = new THREE.Mesh(tubeGeometry, tubeMaterial);
+    scene.add(lorenzTube);
+    
+    // Player sphere
+    const playerGeometry = new THREE.SphereGeometry(0.6, 32, 32);
+    const playerMaterial = new THREE.MeshStandardMaterial({ 
+      color: 0x00ffff,
+      emissive: 0x00ffff,
+      emissiveIntensity: 0.8,
+      metalness: 0.8,
+      roughness: 0.2
+    });
+    const player = new THREE.Mesh(playerGeometry, playerMaterial);
+    scene.add(player);
+    
+    // Player glow layers
+    const glowLayers = [
+      { size: 0.9, opacity: 0.4 },
+      { size: 1.3, opacity: 0.2 },
+      { size: 1.9, opacity: 0.1 }
+    ];
+    
+    glowLayers.forEach(layer => {
+      const glowGeometry = new THREE.SphereGeometry(layer.size, 32, 32);
+      const glowMaterial = new THREE.MeshBasicMaterial({ 
+        color: 0x00ffff,
+        transparent: true,
+        opacity: layer.opacity,
+        side: THREE.BackSide
+      });
+      const glow = new THREE.Mesh(glowGeometry, glowMaterial);
+      player.add(glow);
+    });
+    
+    // Particles
+    const particleCount = 2000;
+    const particleGeometry = new THREE.BufferGeometry();
+    const particlePositions = new Float32Array(particleCount * 3);
+    const particleColors = new Float32Array(particleCount * 3);
+    const particleVelocities = [];
+    
+    for (let i = 0; i < particleCount; i++) {
+      particlePositions[i * 3] = (Math.random() - 0.5) * 100;
+      particlePositions[i * 3 + 1] = (Math.random() - 0.5) * 100;
+      particlePositions[i * 3 + 2] = (Math.random() - 0.5) * 100;
+      
+      const hue = Math.random();
+      particleColors[i * 3] = hue < 0.33 ? 1 : hue < 0.66 ? 0.5 : 0;
+      particleColors[i * 3 + 1] = hue < 0.33 ? 0.5 : hue < 0.66 ? 1 : 0.5;
+      particleColors[i * 3 + 2] = hue < 0.33 ? 0 : hue < 0.66 ? 0.5 : 1;
+      
+      particleVelocities.push({
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.01 + 0.005
+      });
+    }
+    
+    particleGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3));
+    particleGeometry.setAttribute('color', new THREE.BufferAttribute(particleColors, 3));
+    
+    const particleMaterial = new THREE.PointsMaterial({ 
+      size: 0.25,
+      transparent: true,
+      opacity: 0.8,
+      vertexColors: true,
+      blending: THREE.AdditiveBlending
+    });
+    const particles = new THREE.Points(particleGeometry, particleMaterial);
+    scene.add(particles);
+    
+    function logisticStep() {
+      logisticX = logisticR * logisticX * (1 - logisticX);
+      return logisticX;
+    }
+    
+    function createCollisionEffect(position, color) {
+      const particleCount = 30;
+      
+      for (let i = 0; i < particleCount; i++) {
+        const geometry = new THREE.SphereGeometry(0.15, 8, 8);
+        const material = new THREE.MeshBasicMaterial({ 
+          color: color,
+          transparent: true,
+          opacity: 1
+        });
+        const particle = new THREE.Mesh(geometry, material);
+        particle.position.copy(position);
+        
+        const angle = (i / particleCount) * Math.PI * 2;
+        const elevation = (Math.random() - 0.5) * Math.PI;
+        particle.velocity = new THREE.Vector3(
+          Math.cos(angle) * Math.cos(elevation) * (0.5 + Math.random() * 0.5),
+          Math.sin(elevation) * (0.5 + Math.random() * 0.5),
+          Math.sin(angle) * Math.cos(elevation) * (0.5 + Math.random() * 0.5)
+        );
+        particle.life = 1.0;
+        
+        scene.add(particle);
+        collisionParticles.push(particle);
+      }
+    }
+    
+    function updateCollisionParticles() {
+      for (let i = collisionParticles.length - 1; i >= 0; i--) {
+        const p = collisionParticles[i];
+        p.position.add(p.velocity);
+        p.velocity.multiplyScalar(0.92);
+        p.life -= 0.025;
+        p.material.opacity = p.life;
+        p.scale.setScalar(p.life);
+        
+        if (p.life <= 0) {
+          scene.remove(p);
+          collisionParticles.splice(i, 1);
+        }
+      }
+    }
+    
+    function spawnEnemy() {
+      // Choose a point on the path ahead of the player
+      const targetIdx = Math.floor(playerPos + 180 + logisticStep() * 220) % lorenzPoints.length;
+      const spawnPos = lorenzPoints[targetIdx];
+      
+      const enemyGeometry = new THREE.OctahedronGeometry(0.7, 0);
+      const enemyMaterial = new THREE.MeshStandardMaterial({ 
+        color: 0xff0033,
+        emissive: 0xff0033,
+        emissiveIntensity: 0.6,
+        metalness: 0.8,
+        roughness: 0.2
+      });
+      const enemy = new THREE.Mesh(enemyGeometry, enemyMaterial);
+      
+      enemy.position.copy(spawnPos);
+      
+      // Drift slowly away from/across the path
+      enemy.velocity = new THREE.Vector3(
+        (logisticStep() - 0.5) * 0.12,
+        (logisticStep() - 0.5) * 0.12,
+        (logisticStep() - 0.5) * 0.12
+      );
+      
+      const enemyGlow = new THREE.Mesh(
+        new THREE.OctahedronGeometry(1.0, 0),
+        new THREE.MeshBasicMaterial({ 
+          color: 0xff0033,
+          transparent: true,
+          opacity: 0.3,
+          side: THREE.BackSide
+        })
+      );
+      enemy.add(enemyGlow);
+      
+      enemies.push(enemy);
+      scene.add(enemy);
+    }
+    
+    function updatePlayer(delta) {
+      if (!gameActive) return;
+      
+      // Update speed based on keyboard
+      if (keys.up) {
+        playerSpeed = Math.min(playerSpeed + 0.03, 2.5);
+      }
+      if (keys.down) {
+        playerSpeed = Math.max(playerSpeed - 0.03, 0.2);
+      }
+      if (keys.right) {
+        playerSpeed = Math.min(playerSpeed + 0.08, 2.5);
+      }
+      if (keys.left) {
+        playerSpeed = Math.max(playerSpeed - 0.08, 0.2);
+      }
+      
+      // Gradual return to normal speed
+      if (!keys.up && !keys.down && !keys.left && !keys.right) {
+        if (playerSpeed > 1.0) {
+          playerSpeed -= 0.015;
+        } else if (playerSpeed < 1.0) {
+          playerSpeed += 0.015;
+        }
+      }
+      
+      // Update position along path
+      playerPos = (playerPos + baseSpeed * delta * playerSpeed) % lorenzPoints.length;
+      const pos = lorenzPoints[Math.floor(playerPos)];
+      player.position.copy(pos);
+      
+      // Update speed display
+      document.getElementById('speedDisplay').textContent = playerSpeed.toFixed(1) + 'x';
+      
+      // Visual feedback for speed
+      if (playerSpeed > 1.5) {
+        playerMaterial.emissiveIntensity = 1.2;
+      } else if (playerSpeed < 0.6) {
+        playerMaterial.emissiveIntensity = 0.4;
+      } else {
+        playerMaterial.emissiveIntensity = 0.8;
+      }
+      
+      // Camera follows
+      const targetPos = new THREE.Vector3(pos.x + 15, pos.y + 10, pos.z + 30);
+      camera.position.lerp(targetPos, 0.08);
+      camera.lookAt(pos);
+      
+      mainLight.position.copy(pos);
+      player.rotation.y += 0.02;
+    }
+    
+    function updateEnemies() {
+      if (!gameActive) return;
+      
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const enemy = enemies[i];
+        
+        enemy.position.add(enemy.velocity);
+        enemy.rotation.x += 0.08;
+        enemy.rotation.y += 0.08;
+        
+        const dist = enemy.position.distanceTo(player.position);
+        if (dist < 1.5) {
+          createCollisionEffect(enemy.position, 0xff0033);
+          scene.remove(enemy);
+          enemies.splice(i, 1);
+          
+          health -= 10;
+          document.getElementById('health').textContent = health;
+          
+          // Screen shake
+          camera.position.x += (Math.random() - 0.5) * 2;
+          camera.position.y += (Math.random() - 0.5) * 2;
+          
+          if (health <= 0) {
+            gameOver();
+          }
+          continue;
+        }
+        
+        if (enemy.position.length() > 100) {
+          scene.remove(enemy);
+          enemies.splice(i, 1);
+          score += 10;
+          document.getElementById('score').textContent = score;
+        }
+      }
+    }
+    
+    function updateParticles() {
+      const positions = particleGeometry.attributes.position.array;
+      const time = Date.now() * 0.001;
+      
+      for (let i = 0; i < particleCount; i++) {
+        const vel = particleVelocities[i];
+        positions[i * 3] += Math.sin(time * vel.speed + vel.phase) * 0.05;
+        positions[i * 3 + 1] += Math.cos(time * vel.speed * 0.7 + vel.phase) * 0.05;
+        positions[i * 3 + 2] += Math.sin(time * vel.speed * 0.5 + vel.phase) * 0.05;
+      }
+      
+      particleGeometry.attributes.position.needsUpdate = true;
+    }
+    
+    // Hook AI Activate checkbox event listener
+    document.getElementById('aiToggle').addEventListener('change', (e) => {
+      aiActive = e.target.checked;
+      const status = document.getElementById('aiStatus');
+      if (aiActive) {
+        status.textContent = 'ONLINE';
+        status.style.color = '#00ff88';
+        status.style.textShadow = '0 0 10px #00ff88';
+        predictionLine.visible = true;
+      } else {
+        status.textContent = 'OFFLINE';
+        status.style.color = '#ff3388';
+        status.style.textShadow = '0 0 10px #ff3388';
+        document.getElementById('aiAction').textContent = '-';
+        document.getElementById('aiSurvival').textContent = '100%';
+        keys.up = false;
+        keys.down = false;
+        keys.left = false;
+        keys.right = false;
+        predictionLine.visible = false;
+      }
+    });
+
+    // Simulate deterministic future of chaotic enemies
+    function simulateFutureEnemies(stepsAhead, currentEnemies) {
+      let simEnemies = currentEnemies.map(e => ({
+        pos: e.position.clone(),
+        vel: e.velocity.clone()
+      }));
+      
+      let simLogisticX = logisticX;
+      function simLogisticStep() {
+        simLogisticX = logisticR * simLogisticX * (1 - simLogisticX);
+        return simLogisticX;
+      }
+      
+      let simulatedEnemiesAtStep = [];
+      const frameStepSize = 3;
+      
+      for (let s = 1; s <= stepsAhead; s++) {
+        const frameOffset = s * frameStepSize;
+        
+        // Move existing simulated enemies
+        for (let e of simEnemies) {
+          e.pos.addScaledVector(e.vel, frameStepSize);
+        }
+        
+        // Check if any enemy spawns during these frames
+        for (let f = 1; f <= frameStepSize; f++) {
+          if ((frameCount + frameOffset - frameStepSize + f) % 50 === 0) {
+            // Estimate player position at this future frame
+            const estPlayerPos = (playerPos + baseSpeed * (frameOffset * 0.016) * playerSpeed) % lorenzPoints.length;
+            const targetIdx = Math.floor(estPlayerPos + 180 + simLogisticStep() * 220) % lorenzPoints.length;
+            const newPos = lorenzPoints[targetIdx].clone();
+            
+            const chaosVel1 = simLogisticStep();
+            const chaosVel2 = simLogisticStep();
+            const chaosVel3 = simLogisticStep();
+            
+            const newVel = new THREE.Vector3(
+              (chaosVel1 - 0.5) * 0.12,
+              (chaosVel2 - 0.5) * 0.12,
+              (chaosVel3 - 0.5) * 0.12
+            );
+            
+            simEnemies.push({ pos: newPos, vel: newVel });
+          }
+        }
+        
+        // Keep active ones
+        simEnemies = simEnemies.filter(e => e.pos.length() <= 100);
+        
+        simulatedEnemiesAtStep[s] = simEnemies.map(e => ({
+          pos: e.pos.clone(),
+          vel: e.vel.clone()
+        }));
+      }
+      
+      return simulatedEnemiesAtStep;
+    }
+
+    // Expectimax search AI autopilot
+    function runExpectimaxAI() {
+      if (!gameActive) return;
+      
+      const depth = 4;
+      const frameStepSize = 4;
+      const totalSteps = depth * frameStepSize;
+      
+      const futureEnemies = simulateFutureEnemies(totalSteps, enemies);
+      
+      function expectimaxSearch(d, currentPos, currentSpeed, stepIndex) {
+        const pPos = lorenzPoints[Math.floor(currentPos)];
+        const simEnemies = futureEnemies[stepIndex] || [];
+        
+        let minDistance = Infinity;
+        for (let i = 0; i < simEnemies.length; i++) {
+          const dist = pPos.distanceTo(simEnemies[i].pos);
+          if (dist < minDistance) {
+            minDistance = dist;
+          }
+        }
+        
+        if (minDistance < 1.7) {
+          return -1000000 / (stepIndex + 1);
+        }
+        
+        if (d === 0) {
+          let score = currentSpeed * 200;
+          if (minDistance < 12) {
+            score -= (12 - minDistance) * 800;
+          }
+          return score;
+        }
+        
+        const actions = [1, 0, -1];
+        let bestScore = -Infinity;
+        
+        for (let act of actions) {
+          let nextSpeed = currentSpeed;
+          const dt = 0.016 * frameStepSize;
+          
+          if (act === 1) {
+            nextSpeed = Math.min(nextSpeed + 0.08 * frameStepSize, 2.5);
+          } else if (act === -1) {
+            nextSpeed = Math.max(nextSpeed - 0.08 * frameStepSize, 0.2);
+          } else {
+            for (let f = 0; f < frameStepSize; f++) {
+              if (nextSpeed > 1.0) nextSpeed -= 0.015;
+              else if (nextSpeed < 1.0) nextSpeed += 0.015;
+            }
+          }
+          
+          let nextPos = (currentPos + baseSpeed * dt * nextSpeed) % lorenzPoints.length;
+          
+          let branchScore = 0;
+          const spawnHappens = Array.from({length: frameStepSize}, (_, i) => frameCount + stepIndex * frameStepSize + i + 1)
+                                    .some(f => f % 50 === 0);
+                                    
+          if (spawnHappens) {
+            const chanceScenarios = [0.2, 0.5, 0.8];
+            let sumScore = 0;
+            for (let scenarioVal of chanceScenarios) {
+              sumScore += expectimaxSearch(d - 1, nextPos, nextSpeed, stepIndex + frameStepSize);
+            }
+            branchScore = sumScore / chanceScenarios.length;
+          } else {
+            branchScore = expectimaxSearch(d - 1, nextPos, nextSpeed, stepIndex + frameStepSize);
+          }
+          
+          if (branchScore > bestScore) {
+            bestScore = branchScore;
+          }
+        }
+        
+        return bestScore;
+      }
+      
+      const moves = [1, 0, -1];
+      let bestMove = 0;
+      let highestScore = -Infinity;
+      
+      for (let move of moves) {
+        let simSpeed = playerSpeed;
+        const dt = 0.016 * frameStepSize;
+        
+        if (move === 1) {
+          simSpeed = Math.min(simSpeed + 0.08 * frameStepSize, 2.5);
+        } else if (move === -1) {
+          simSpeed = Math.max(simSpeed - 0.08 * frameStepSize, 0.2);
+        } else {
+          for (let f = 0; f < frameStepSize; f++) {
+            if (simSpeed > 1.0) simSpeed -= 0.015;
+            else if (simSpeed < 1.0) simSpeed += 0.015;
+          }
+        }
+        
+        let simPos = (playerPos + baseSpeed * dt * simSpeed) % lorenzPoints.length;
+        let score = expectimaxSearch(depth - 1, simPos, simSpeed, frameStepSize);
+        
+        if (score > highestScore) {
+          highestScore = score;
+          bestMove = move;
+        }
+      }
+      
+      if (aiActive) {
+        keys.up = (bestMove === 1);
+        keys.down = (bestMove === -1);
+        keys.left = false;
+        keys.right = false;
+        
+        const actionDisplay = document.getElementById('aiAction');
+        if (bestMove === 1) {
+          actionDisplay.textContent = 'ACCELERATE (BOOST)';
+          actionDisplay.style.color = '#00ff88';
+        } else if (bestMove === -1) {
+          actionDisplay.textContent = 'DECELERATE (BRAKE)';
+          actionDisplay.style.color = '#ff3388';
+        } else {
+          actionDisplay.textContent = 'CRUISE';
+          actionDisplay.style.color = '#00aaff';
+        }
+        
+        const survival = document.getElementById('aiSurvival');
+        if (highestScore < -5000) {
+          survival.textContent = 'COLLISION DETECTED!';
+          survival.style.color = '#ff0033';
+          survival.style.textShadow = '0 0 10px #ff0033';
+        } else {
+          survival.textContent = 'SAFE (100%)';
+          survival.style.color = '#00ff88';
+          survival.style.textShadow = '0 0 10px #00ff88';
+        }
+      }
+      
+      visualizeFutureTrajectory(bestMove);
+    }
+    
+    function visualizeFutureTrajectory(bestMove) {
+      if (!predictionLine.visible) return;
+      
+      let tempSpeed = playerSpeed;
+      let tempPos = playerPos;
+      const positions = predictionGeometry.attributes.position.array;
+      let hasCollision = false;
+      
+      for (let i = 0; i < PREDICTION_STEPS; i++) {
+        const dt = 0.016 * 1.5;
+        
+        if (bestMove === 1) {
+          tempSpeed = Math.min(tempSpeed + 0.04, 2.5);
+        } else if (bestMove === -1) {
+          tempSpeed = Math.max(tempSpeed - 0.04, 0.2);
+        } else {
+          if (tempSpeed > 1.0) tempSpeed -= 0.01;
+          else if (tempSpeed < 1.0) tempSpeed += 0.01;
+        }
+        
+        tempPos = (tempPos + baseSpeed * dt * tempSpeed) % lorenzPoints.length;
+        const p3d = lorenzPoints[Math.floor(tempPos)];
+        
+        positions[i * 3] = p3d.x;
+        positions[i * 3 + 1] = p3d.y;
+        positions[i * 3 + 2] = p3d.z;
+        
+        for (let e of enemies) {
+          const eFuturePos = e.position.clone().addScaledVector(e.velocity, i * 1.5);
+          if (p3d.distanceTo(eFuturePos) < 1.7) {
+            hasCollision = true;
+          }
+        }
+      }
+      
+      predictionGeometry.attributes.position.needsUpdate = true;
+      
+      if (hasCollision) {
+        predictionMaterial.color.setHex(0xff0055);
+      } else {
+        predictionMaterial.color.setHex(0x00ff88);
+      }
+    }
+    
+    // Teleplay & Leaderboard API Integration
+    function loadLeaderboard() {
+      fetch('http://localhost:8000/api/leaderboard/')
+        .then(res => res.json())
+        .then(data => {
+          const list = document.getElementById('leaderboard-list');
+          list.innerHTML = '';
+          
+          if (!data.leaderboard || data.leaderboard.length === 0) {
+            list.innerHTML = '<div style="color: #aaa; text-align: center; padding: 10px;">No replays yet. Play a game!</div>';
+            return;
+          }
+          
+          data.leaderboard.forEach((row, idx) => {
+            const el = document.createElement('div');
+            el.className = 'leaderboard-row';
+            
+            const nameSpan = `<span class="pilot-name">#${idx+1} ${row.player_name}</span>`;
+            const scoreSpan = `<span class="pilot-score">${row.score} pts</span>`;
+            const aiTag = row.ai_used ? '🤖' : '👤';
+            
+            el.innerHTML = `
+              <div>
+                ${aiTag} ${nameSpan}<br>
+                <span style="font-size: 9px; color: #888;">${row.date}</span>
+              </div>
+              <div style="text-align: right;">
+                ${scoreSpan}<br>
+                <button onclick="startReplay(${row.id})">WATCH REPLAY</button>
+              </div>
+            `;
+            list.appendChild(el);
+          });
+        })
+        .catch(err => {
+          document.getElementById('leaderboard-list').innerHTML = `<div style="color: #ff3388; text-align: center; padding: 9px; font-size: 10px;">Django Offline: ${err.message}</div>`;
+        });
+    }
+
+    function startReplay(id) {
+      fetch(`http://localhost:8000/api/replays/${id}/`)
+        .then(res => res.json())
+        .then(data => {
+          replayData = data;
+          replayFrameIdx = 0;
+          isReplaying = true;
+          gameActive = true;
+          
+          // Clear visual obstacles
+          enemies.forEach(e => scene.remove(e));
+          enemies = [];
+          
+          // Hide controls, show replay overlay
+          document.getElementById('replay-controls').style.display = 'block';
+          document.getElementById('replay-meta').textContent = `Pilot: ${data.player_name} | Score: ${data.score} | AI: ${data.ai_used ? 'YES' : 'NO'}`;
+          document.getElementById('gameOver').style.display = 'none';
+          document.getElementById('ai-panel').style.display = 'none';
+          document.getElementById('leaderboard-panel').style.display = 'none';
+          document.getElementById('controls').style.display = 'none';
+          
+          // Render stats
+          document.getElementById('score').textContent = data.score;
+          document.getElementById('health').textContent = data.health;
+          
+          if (predictionLine) predictionLine.visible = false;
+        })
+        .catch(err => {
+          alert("Failed to load replay: " + err);
+        });
+    }
+
+    function stopReplay() {
+      isReplaying = false;
+      gameActive = false;
+      replayData = null;
+      
+      document.getElementById('replay-controls').style.display = 'none';
+      document.getElementById('ai-panel').style.display = 'block';
+      document.getElementById('leaderboard-panel').style.display = 'block';
+      document.getElementById('controls').style.display = 'block';
+      
+      gameOver(false); // Call gameOver without triggering another save
+    }
+
+    function runReplayFrame() {
+      if (!replayData || !replayData.telemetry || replayFrameIdx >= replayData.telemetry.length) {
+        stopReplay();
+        return;
+      }
+      
+      const frame = replayData.telemetry[replayFrameIdx];
+      playerPos = frame.pos;
+      playerSpeed = frame.speed;
+      
+      const pos = lorenzPoints[Math.floor(playerPos)];
+      player.position.copy(pos);
+      
+      const targetPos = new THREE.Vector3(pos.x + 15, pos.y + 10, pos.z + 30);
+      camera.position.lerp(targetPos, 0.08);
+      camera.lookAt(pos);
+      
+      mainLight.position.copy(pos);
+      player.rotation.y += 0.02;
+      
+      document.getElementById('speedDisplay').textContent = playerSpeed.toFixed(1) + 'x';
+      replayFrameIdx++;
+    }
+
+    document.getElementById('stopReplayBtn').addEventListener('click', stopReplay);
+
+    function gameOver(saveTelemetry = true) {
+      gameActive = false;
+      document.getElementById('gameOver').style.display = 'block';
+      document.getElementById('finalScore').textContent = score;
+      
+      if (saveTelemetry && telemetryLog.length > 0) {
+        const playerName = document.getElementById('playerNameInput').value.trim() || 'NeoPilot';
+        const durationSeconds = (Date.now() - sessionStartTime) / 1000;
+        
+        const payload = {
+          player_name: playerName,
+          score: score,
+          duration: durationSeconds,
+          health: health,
+          ai_used: aiUsedEver,
+          telemetry: telemetryLog
+        };
+        
+        fetch('http://localhost:8000/api/replays/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        })
+        .then(res => res.json())
+        .then(data => {
+          console.log("Telemetry saved successfully", data);
+          loadLeaderboard();
+        })
+        .catch(err => {
+          console.error("Failed to POST telemetry:", err);
+        });
+      }
+    }
+    
+    function startGame() {
+      if (isReplaying) {
+        stopReplay();
+      }
+      
+      gameActive = true;
+      score = 0;
+      health = 100;
+      playerPos = 0;
+      playerSpeed = 1.0;
+      
+      telemetryLog = [];
+      sessionStartTime = Date.now();
+      aiUsedEver = aiActive;
+      
+      document.getElementById('score').textContent = score;
+      document.getElementById('health').textContent = health;
+      document.getElementById('speedDisplay').textContent = '1.0x';
+      document.getElementById('gameOver').style.display = 'none';
+      
+      playerMaterial.emissiveIntensity = 0.8;
+      
+      enemies.forEach(e => scene.remove(e));
+      enemies = [];
+      
+      collisionParticles.forEach(p => scene.remove(p));
+      collisionParticles = [];
+
+      if (predictionLine) {
+        predictionLine.visible = aiActive;
+      }
+    }
+    
+    document.getElementById('startBtn').addEventListener('click', startGame);
+    
+    // Keyboard controls
+    window.addEventListener('keydown', (e) => {
+      if (!gameActive || aiActive || isReplaying) return;
+      
+      switch(e.key) {
+        case 'ArrowUp':
+        case 'w':
+        case 'W':
+          keys.up = true;
+          e.preventDefault();
+          break;
+        case 'ArrowDown':
+        case 's':
+        case 'S':
+          keys.down = true;
+          e.preventDefault();
+          break;
+        case 'ArrowLeft':
+        case 'a':
+        case 'A':
+          keys.left = true;
+          e.preventDefault();
+          break;
+        case 'ArrowRight':
+        case 'd':
+        case 'D':
+          keys.right = true;
+          e.preventDefault();
+          break;
+      }
+    });
+    
+    window.addEventListener('keyup', (e) => {
+      if (aiActive || isReplaying) return;
+      switch(e.key) {
+        case 'ArrowUp':
+        case 'w':
+        case 'W':
+          keys.up = false;
+          break;
+        case 'ArrowDown':
+        case 's':
+        case 'S':
+          keys.down = false;
+          break;
+        case 'ArrowLeft':
+        case 'a':
+        case 'A':
+          keys.left = false;
+          break;
+        case 'ArrowRight':
+        case 'd':
+        case 'D':
+          keys.right = false;
+          break;
+      }
+    });
+    
+    // Animation loop
+    let lastTime = Date.now();
+    
+    function animate() {
+      requestAnimationFrame(animate);
+      
+      const currentTime = Date.now();
+      const delta = (currentTime - lastTime) / 1000;
+      lastTime = currentTime;
+      
+      if (gameActive) {
+        if (isReplaying) {
+          runReplayFrame();
+        } else {
+          frameCount++;
+          
+          if (frameCount % 50 === 0) {
+            spawnEnemy();
+          }
+          
+          // Log telemetry every 5 frames
+          if (frameCount % 5 === 0) {
+            telemetryLog.push({ pos: playerPos, speed: playerSpeed });
+          }
+          
+          if (aiActive) {
+            aiUsedEver = true;
+          }
+          
+          // Execute AI before updating player physics
+          runExpectimaxAI();
+          
+          updatePlayer(delta);
+          updateEnemies();
+        }
+      }
+      
+      updateParticles();
+      updateCollisionParticles();
+      
+      lorenzTube.rotation.z += 0.0005;
+      
+      const time = Date.now() * 0.001;
+      accentLight1.intensity = 2 + Math.sin(time) * 0.5;
+      accentLight2.intensity = 2 + Math.cos(time * 0.7) * 0.5;
+      
+      renderer.render(scene, camera);
+    }
+    
+    animate();
+    startGame();
+    loadLeaderboard();
+    
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>

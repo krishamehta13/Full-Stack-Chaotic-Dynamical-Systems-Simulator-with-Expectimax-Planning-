@@ -1,0 +1,16 @@
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Django local DB and static files
+db.sqlite3
+static/
+staticfiles/
+
+# IDE and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
